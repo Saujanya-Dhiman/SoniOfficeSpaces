@@ -1,0 +1,784 @@
+@model IReadOnlyList<SoniOfficeSpaces.Domain.Entities.Property>
+
+@{
+    ViewData["Title"] = "Premium Commercial Spaces";
+
+    // Indian digit grouping (e.g. 1,20,000). Formats the output only — the stored value is untouched.
+    var inrCulture = System.Globalization.CultureInfo.GetCultureInfo("en-IN");
+
+    // Defensive: never assume the controller supplied a non-null list, and enumerate only once.
+    var availableProperties = Model is null
+        ? new List<SoniOfficeSpaces.Domain.Entities.Property>()
+        : Model.Where(p => p.IsAvailable).ToList();
+}
+
+<section class="hero">
+    <div class="hero-image"></div>
+
+    <div class="hero-content">
+        <p class="hero-eyebrow">
+            COMMERCIAL REAL ESTATE · MOHALI, INDIA
+        </p>
+
+        <h1>
+            SPACE TO<br />
+            <span>THINK BIGGER.</span>
+        </h1>
+
+        <p class="hero-description">
+            Discover thoughtfully designed commercial spaces
+            for ambitious businesses, growing teams and bold ideas.
+        </p>
+
+        <div class="hero-actions">
+            <a href="#properties" class="button-primary">
+                EXPLORE SPACES <span>↗</span>
+            </a>
+
+            <a href="#about" class="button-secondary">
+                DISCOVER SONI
+            </a>
+        </div>
+
+        <div class="hero-bottom">
+            <div>
+                <strong>MOHALI</strong>
+                <span>PHASE 8A · SECTOR 75</span>
+            </div>
+
+            <div>
+                <strong>BUILT FOR BUSINESS</strong>
+                <span>OFFICES · SHOWROOMS · WORKSPACES</span>
+            </div>
+
+            <div>
+                <span>SCROLL TO EXPLORE ↓</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="intro-section" id="about">
+    <p class="section-label">01 / THE APPROACH</p>
+
+    <h2>
+        More than an address.<br />
+        <span>A place to grow.</span>
+    </h2>
+
+    <p>
+        Find a workspace that fits your business, your team
+        and the way you want to work.
+    </p>
+</section>
+
+<style>
+    @@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+    
+    @@font-face {
+        font-family: 'Morrison';
+        src: url('/fonts/Morrison-Regular.otf') format('opentype');
+        font-weight: 400;
+        font-style: normal;
+        font-display: swap;
+    }
+
+
+    :root {
+        --soni-ink: #11120f;
+        --soni-panel: #191a16;
+        --soni-cream: #f0eee8;
+        --soni-gold: #c6a879;
+        --soni-muted: #aaa99f;
+    }
+
+    .hero,
+    .intro-section,
+    .properties-section {
+        font-family: 'DM Sans', Arial, sans-serif;
+    }
+
+        .hero h1,
+        .intro-section h2,
+        .properties-heading h2,
+        .property-details h3,
+        .properties-empty h3 {
+            font-family: 'Manrope', 'DM Sans', sans-serif;
+        }
+
+    /* ===================================================================
+               HERO
+               =================================================================== */
+
+    .hero {
+        min-height: 690px;
+        min-height: min(790px, calc(100svh - 86px));
+        position: relative;
+        display: flex;
+        align-items: center;
+        overflow: hidden;
+        background: #171814;
+    }
+
+    .hero-image {
+        position: absolute;
+        inset: 0;
+        background-image: linear-gradient(90deg, rgba(17, 18, 15, .96) 0%, rgba(17, 18, 15, .79) 44%, rgba(17, 18, 15, .22) 100%), linear-gradient(0deg, rgba(17, 18, 15, .78), transparent 45%), url('https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=2200&q=85');
+        background-size: cover;
+        background-position: center;
+        transform: scale(1.01);
+    }
+
+    .hero-content {
+        width: 100%;
+        max-width: 1500px;
+        margin: 0 auto;
+        padding: 90px 6% 34px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .hero-eyebrow,
+    .section-label {
+        color: #c6a879;
+        font-size: 10px;
+        letter-spacing: 3px;
+        line-height: 1.8;
+    }
+
+    .hero h1 {
+        margin: 30px 0 24px;
+        font-size: clamp(54px, 8.5vw, 120px);
+        line-height: .91;
+        letter-spacing: -6px;
+        font-weight: 500;
+    }
+
+        .hero h1 span {
+            color: #c6a879;
+        }
+
+    .hero-description {
+        max-width: 430px;
+        color: #d0cec5;
+        font-size: 15px;
+        line-height: 1.9;
+    }
+
+    .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        margin-top: 34px;
+    }
+
+    .button-primary,
+    .button-secondary {
+        min-height: 49px;
+        padding: 0 22px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 22px;
+        font-size: 10px;
+        letter-spacing: 1.3px;
+        transition: background .2s, color .2s;
+    }
+
+    .button-primary {
+        background: #c6a879;
+        color: #171814;
+    }
+
+        .button-primary:hover {
+            background: #e0c89f;
+        }
+
+    .button-secondary {
+        border: 1px solid rgba(243, 240, 232, .5);
+        color: #f3f0e8;
+    }
+
+        .button-secondary:hover {
+            background: #f3f0e8;
+            color: #171814;
+        }
+
+    .hero-bottom {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 25px;
+        margin-top: 85px;
+        padding-top: 24px;
+        border-top: 1px solid rgba(243, 240, 232, .3);
+    }
+
+        .hero-bottom div {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .hero-bottom strong {
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 1.5px;
+        }
+
+        .hero-bottom span {
+            color: #b5b3aa;
+            font-size: 9px;
+            letter-spacing: 1.2px;
+            line-height: 1.6;
+        }
+
+    /* ===================================================================
+               INTRO
+               =================================================================== */
+
+    .intro-section {
+        padding: 100px 10%;
+        background: #f0eee8;
+        color: #191a16;
+    }
+
+        .intro-section .section-label {
+            color: #826c4d;
+        }
+
+        .intro-section h2 {
+            margin: 30px 0 20px;
+            font-size: clamp(38px, 5.5vw, 72px);
+            line-height: 1.08;
+            letter-spacing: -2px;
+            font-weight: 500;
+        }
+
+            .intro-section h2 span {
+                color: #8d795d;
+            }
+
+        .intro-section > p:last-child {
+            max-width: 460px;
+            color: #5d5d54;
+            line-height: 1.9;
+        }
+
+    /* ===================================================================
+               PROPERTIES (desktop base styles — must live outside any media query)
+               =================================================================== */
+
+    .properties-section {
+        padding: 100px 6%;
+        background: #11120f;
+        color: #f3f0e8;
+    }
+
+    .properties-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 30px;
+        margin-bottom: 45px;
+    }
+
+        .properties-heading h2 {
+            margin: 18px 0 0;
+            font-size: clamp(36px, 5vw, 64px);
+            line-height: 1.1;
+            font-weight: 500;
+            letter-spacing: -2px;
+        }
+
+            .properties-heading h2 span {
+                color: #c6a879;
+            }
+
+    .properties-description {
+        max-width: 320px;
+        color: #aaa99f;
+        font-size: 13px;
+        line-height: 1.8;
+    }
+
+    .properties-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 24px;
+    }
+
+    .property-card {
+        min-width: 0;
+        overflow: hidden;
+        border: 1px solid rgba(243, 240, 232, .14);
+        border-radius: 3px;
+        background: #151612;
+        transition: border-color .25s ease, transform .25s ease, background .25s ease;
+    }
+
+        .property-card:hover {
+            border-color: rgba(198, 168, 121, .65);
+            background: #1a1b17;
+            transform: translateY(-4px);
+        }
+
+    .property-image {
+        height: 250px;
+        position: relative;
+        overflow: hidden;
+        background: #292a24;
+        isolation: isolate;
+    }
+
+        .property-image::after {
+            content: "";
+            position: absolute;
+            inset: 45% 0 0;
+            z-index: 1;
+            pointer-events: none;
+            background: linear-gradient(180deg, transparent, rgba(12, 13, 11, .5));
+        }
+
+        .property-image img {
+            filter: saturate(.92);
+        }
+
+    .property-featured {
+        position: absolute;
+        top: 15px;
+        left: 15px;
+        z-index: 3;
+        padding: 8px 11px;
+        background: var(--soni-cream);
+        color: var(--soni-ink);
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+    }
+
+    .property-image img {
+        width: 100%;
+        height: 100%;
+        display: block;
+        object-fit: cover;
+        transition: transform .4s ease;
+    }
+
+    .property-card:hover .property-image img {
+        transform: scale(1.04);
+    }
+
+    .property-image-placeholder {
+        height: 100%;
+        display: grid;
+        place-items: center;
+        color: #aaa99f;
+        font-size: 10px;
+        letter-spacing: 2px;
+    }
+
+    .property-status {
+        position: absolute;
+        top: 16px;
+        left: 16px;
+        z-index: 2;
+        padding: 8px 10px;
+        background: #c6a879;
+        color: #171814;
+        font-size: 9px;
+        letter-spacing: 1px;
+    }
+
+    .property-details {
+        padding: 22px 22px 20px;
+    }
+
+    .property-card-title-row {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 14px;
+    }
+
+        
+        .property-card-title-row h3 {
+            min-width: 0;
+            margin: 0 0 12px;
+            font-family: 'Morrison', cursive;
+            font-size: 30px;
+            font-weight: 400;
+        }
+
+
+    .property-price-inline {
+        flex: 0 0 auto;
+        color: #dfc194;
+        font-size: 16px;
+        font-weight: 700;
+        line-height: 1.4;
+        text-align: right;
+        white-space: nowrap;
+    }
+
+        .property-price-inline span {
+            display: block;
+            margin-top: 2px;
+            color: #aaa99f;
+            font-size: 10px;
+            font-weight: 400;
+        }
+
+    .property-location-line {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0 0 17px;
+        color: #c7c5bc;
+        font-size: 12px;
+    }
+
+    .property-card-description {
+        margin: 0 0 18px;
+        color: #aaa99f;
+        font-size: 13px;
+        line-height: 1.7;
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 3;
+        overflow: hidden;
+    }
+
+        .property-location-line svg {
+            flex: 0 0 auto;
+            color: var(--soni-cream);
+        }
+
+    .property-meta {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+        padding: 15px 0;
+        border-top: 1px solid rgba(243, 240, 232, .12);
+        border-bottom: 1px solid rgba(243, 240, 232, .12);
+    }
+
+        .property-meta span {
+            min-width: 0;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            color: #c7c5bc;
+            font-size: 10px;
+            line-height: 1.5;
+        }
+
+            .property-meta span::before {
+                content: "";
+                width: 5px;
+                height: 5px;
+                flex: 0 0 5px;
+                border: 1px solid var(--soni-gold);
+                transform: rotate(45deg);
+            }
+
+    .property-card-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding-top: 17px;
+    }
+
+        .property-card-footer .property-location {
+            margin: 0;
+            font-size: 9px;
+        }
+
+    .property-details-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        color: #dfc194;
+        font-size: 11px;
+        font-weight: 600;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+        .property-details-link span {
+            font-size: 17px;
+            transition: transform .2s ease;
+        }
+
+        .property-details-link:hover span {
+            transform: translateX(4px);
+        }
+
+    .property-location {
+        color: #c6a879;
+        font-size: 10px;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+    }
+
+    .property-details h3 {
+        margin: 14px 0;
+        font-size: 22px;
+        font-weight: 500;
+    }
+
+    .property-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        color: #aaa99f;
+        font-size: 11px;
+    }
+
+    .property-price {
+        margin-top: 22px;
+        padding-top: 18px;
+        border-top: 1px solid rgba(243, 240, 232, .14);
+    }
+
+        .property-price strong {
+            font-size: 20px;
+            font-weight: 500;
+        }
+
+        .property-price span {
+            color: #aaa99f;
+            font-size: 12px;
+        }
+
+    .properties-empty {
+        padding: 75px 25px;
+        border: 1px solid rgba(243, 240, 232, .16);
+        text-align: center;
+        background: radial-gradient(ellipse at center, rgba(198, 168, 121, .055), transparent 65%);
+    }
+
+    .empty-number {
+        color: #c6a879;
+        font-size: 11px;
+        letter-spacing: 2px;
+    }
+
+    .properties-empty h3 {
+        margin: 22px 0 12px;
+        font-size: clamp(25px, 3vw, 38px);
+        font-weight: 500;
+    }
+
+    .properties-empty p {
+        max-width: 480px;
+        margin: 0 auto 25px;
+        color: #aaa99f;
+        font-size: 13px;
+        line-height: 1.8;
+    }
+
+    /* ===================================================================
+               RESPONSIVE  (top-level media queries only, widest first)
+               =================================================================== */
+
+    @@media (max-width: 900px) {
+        .properties-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @@media (max-width: 700px) {
+        .hero {
+            min-height: 720px;
+            min-height: calc(100svh - 150px);
+        }
+
+        .hero-image {
+            background-position: 58% center;
+            background-image: linear-gradient(90deg, rgba(17, 18, 15, .88), rgba(17, 18, 15, .42)), linear-gradient(0deg, rgba(17, 18, 15, .85), transparent 65%), url('https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80');
+        }
+
+        .hero-content {
+            padding: 65px 6% 28px;
+        }
+
+        .hero h1 {
+            font-size: clamp(48px, 12vw, 76px);
+            letter-spacing: -3px;
+        }
+
+        .hero-description {
+            font-size: 14px;
+        }
+
+        .hero-bottom {
+            margin-top: 60px;
+            flex-wrap: wrap;
+            gap: 22px;
+        }
+
+            .hero-bottom div:last-child {
+                display: none;
+            }
+
+        .intro-section {
+            padding: 70px 6%;
+        }
+
+        .properties-section {
+            padding: 90px 6%;
+        }
+    }
+
+    @@media (max-width: 600px) {
+        .properties-section {
+            padding: 70px 5%;
+        }
+
+        .properties-heading {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .properties-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .property-image {
+            height: 230px;
+        }
+
+        .property-card-title-row {
+            flex-direction: column;
+            gap: 0;
+        }
+
+        .property-price-inline {
+            margin: 0 0 12px;
+            text-align: left;
+        }
+
+            .property-price-inline span {
+                display: inline;
+                margin-left: 4px;
+            }
+
+        .property-meta {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+</style>
+
+<section class="properties-section" id="properties">
+    <div class="properties-heading">
+        <div>
+            <p class="section-label">02 / FIND YOUR SPACE</p>
+            <h2>Spaces for <span>what's next.</span></h2>
+        </div>
+
+        <p class="properties-description">
+            Explore commercial spaces designed around your business needs.
+        </p>
+    </div>
+
+    @if (availableProperties.Count > 0)
+    {
+        <div class="properties-grid">
+            @foreach (var property in availableProperties)
+            {
+                var coverImage = property.Media?
+    .Where(m =>
+        m.MediaType == SoniOfficeSpaces.Domain.Enums.MediaType.Image)
+    .OrderByDescending(m => m.IsCoverImage)
+    .ThenBy(m => m.SortOrder)
+    .FirstOrDefault();
+
+                var imageAlt = string.IsNullOrWhiteSpace(coverImage?.AltText)
+                    ? property.Title
+                    : coverImage!.AltText;
+
+                <article class="property-card">
+                    <div class="property-image">
+                        @if (coverImage is not null && !string.IsNullOrWhiteSpace(coverImage.MediaUrl))
+                        {
+                            <img src="@coverImage.MediaUrl"
+                                 alt="@imageAlt"
+                                 loading="lazy"
+                                 decoding="async" />
+                        }
+                        else
+                        {
+                            <div class="property-image-placeholder">
+                                <span>IMAGE COMING SOON</span>
+                            </div>
+                        }
+
+                        @if (property.IsFeatured)
+                        {
+                            <span class="property-featured">Featured</span>
+                        }
+                        <span class="property-status">AVAILABLE</span>
+                    </div>
+
+                    
+                    <div class="property-details">
+                        <div class="property-card-title-row">
+                            <h3>@property.Title</h3>
+
+                            <div class="property-price-inline">
+                                ₹@string.Format(inrCulture, "{0:N0}", property.PricePerMonth)
+                                <span>/ month</span>
+                            </div>
+                        </div>
+
+                        @if (!string.IsNullOrWhiteSpace(property.Description))
+                        {
+                            <p class="property-card-description">
+                                @property.Description
+                            </p>
+                        }
+
+                        <p class="property-location-line">
+                            <span aria-hidden="true">⌖</span>
+                            @property.Sector, @property.City
+                        </p>
+
+                        <div class="property-meta">
+                            <span>@property.AreaSqFt sq. ft.</span>
+                            <span>@property.SeatingCapacity seats</span>
+                            <span>@property.FurnishingType</span>
+                        </div>
+
+                        <div class="property-card-footer">
+                            <p class="property-location">
+                                @property.MinLeaseMonths-month minimum lease
+                            </p>
+
+                            <a class="property-details-link" href="#contact">
+                                Enquire <span aria-hidden="true">↗</span>
+                            </a>
+                        </div>
+                    </div>
+
+                </article>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="properties-empty">
+            <span class="empty-number">01 — 00</span>
+            <h3>Your next workspace starts here.</h3>
+            <p>
+                Our available spaces will appear here once they are added.
+                Contact our team to discuss your requirements.
+            </p>
+            <a href="#contact" class="button-primary">
+                DISCUSS YOUR REQUIREMENTS ↗
+            </a>
+        </div>
+    }
+</section>

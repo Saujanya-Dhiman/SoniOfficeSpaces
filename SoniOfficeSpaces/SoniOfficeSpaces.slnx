@@ -1,0 +1,9 @@
+<Solution>
+  <Project Path="../src/SoniOfficeSpaces.Application/SoniOfficeSpaces.Application.csproj" />
+  <Project Path="../src/SoniOfficeSpaces.Domain/SoniOfficeSpaces.Domain.csproj" />
+  <Project Path="../src/SoniOfficeSpaces.Infrastructure/SoniOfficeSpaces.Infrastructure.csproj" />
+  <Project Path="../src/SoniOfficeSpaces.Web/SoniOfficeSpaces.Web.csproj" />
+  <Project Path="../tests/SoniOfficeSpaces.Application.Tests/SoniOfficeSpaces.Application.Tests.csproj" />
+  <Project Path="../tests/SoniOfficeSpaces.Domain.Tests/SoniOfficeSpaces.Domain.Tests.csproj" />
+  <Project Path="../tests/SoniOfficeSpaces.Infrastructure.Tests/SoniOfficeSpaces.Infrastructure.Tests.csproj" />
+</Solution>

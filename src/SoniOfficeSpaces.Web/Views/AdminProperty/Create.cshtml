@@ -1,0 +1,560 @@
+﻿@model SoniOfficeSpaces.Application.Models.CreatePropertyRequest
+
+@{
+    ViewData["Title"] = "Add Property";
+    Layout = "_Layout";
+}
+
+<style>
+    .property-create-page {
+        min-height: 70vh;
+        padding: 50px 20px 70px;
+        background: #11120f;
+        color: #f3f0e8;
+    }
+
+    .property-create-container {
+        max-width: 1050px;
+        margin: auto;
+    }
+
+    .property-create-heading {
+        margin-bottom: 30px;
+    }
+
+        .property-create-heading h1 {
+            margin: 0 0 12px;
+            color: #dfc194;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: clamp(30px, 4vw, 42px);
+            font-weight: 400;
+        }
+
+        .property-create-heading p {
+            color: #aaa99f;
+            line-height: 1.7;
+        }
+
+    .property-form-card {
+        padding: clamp(22px, 4vw, 42px);
+        border: 1px solid rgba(198, 168, 121, .28);
+        border-radius: 12px;
+        background: #1a1b17;
+    }
+
+    .property-form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 24px;
+    }
+
+    .property-form-field {
+        min-width: 0;
+    }
+
+        .property-form-field label {
+            display: block;
+            margin-bottom: 9px;
+            color: #e8dfce;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .property-form-field input:not([type="checkbox"]),
+        .property-form-field select,
+        .property-form-field textarea {
+            display: block;
+            width: 100%;
+            min-height: 48px;
+            padding: 12px 14px;
+            border: 1px solid rgba(243, 240, 232, .18);
+            border-radius: 7px;
+            outline: none;
+            background: #11120f;
+            color: #f3f0e8;
+            font: inherit;
+            color-scheme: dark;
+            transition: border-color .2s, box-shadow .2s;
+        }
+
+        .property-form-field textarea {
+            min-height: 140px;
+            resize: vertical;
+        }
+
+            .property-form-field input:focus,
+            .property-form-field select:focus,
+            .property-form-field textarea:focus {
+                border-color: #c6a879;
+                box-shadow: 0 0 0 3px rgba(198, 168, 121, .12);
+            }
+
+            .property-form-field input::placeholder,
+            .property-form-field textarea::placeholder {
+                color: #85857d;
+            }
+
+        .property-form-field option {
+            background: #1a1b17;
+            color: #f3f0e8;
+        }
+
+    .property-form-full {
+        grid-column: 1 / -1;
+    }
+
+    .property-validation {
+        display: block;
+        margin-top: 7px;
+        color: #f0a09a;
+        font-size: 13px;
+    }
+
+    .property-validation-summary {
+        margin-bottom: 24px;
+        color: #f0a09a;
+        font-size: 14px;
+    }
+
+        .property-validation-summary:empty {
+            display: none;
+        }
+
+    /* Custom gold checkbox controls */
+    .property-form-checks {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+        margin-top: 28px;
+    }
+
+    .property-check-card {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        min-height: 76px;
+        padding: 17px;
+        border: 1px solid rgba(243, 240, 232, .15);
+        border-radius: 9px;
+        background: #11120f;
+        cursor: pointer;
+        transition: border-color .2s, background .2s;
+    }
+
+        .property-check-card:hover {
+            border-color: rgba(198, 168, 121, .65);
+            background: #202019;
+        }
+
+        .property-check-card:has(input:checked) {
+            border-color: #c6a879;
+            background: rgba(198, 168, 121, .07);
+        }
+
+        .property-check-card input[type="checkbox"] {
+            appearance: none;
+            -webkit-appearance: none;
+            flex: 0 0 22px;
+            width: 22px;
+            height: 22px;
+            margin: 0;
+            border: 1.5px solid #77766d;
+            border-radius: 5px;
+            background: #11120f;
+            cursor: pointer;
+            display: grid;
+            place-content: center;
+        }
+
+            .property-check-card input[type="checkbox"]::before {
+                content: "";
+                width: 11px;
+                height: 6px;
+                border: solid #11120f;
+                border-width: 0 0 2px 2px;
+                transform: rotate(-45deg) scale(0);
+                transition: transform .12s ease;
+            }
+
+            .property-check-card input[type="checkbox"]:checked {
+                border-color: #c6a879;
+                background: #c6a879;
+            }
+
+                .property-check-card input[type="checkbox"]:checked::before {
+                    transform: rotate(-45deg) scale(1);
+                }
+
+            .property-check-card input[type="checkbox"]:focus-visible {
+                outline: 2px solid #dfc194;
+                outline-offset: 4px;
+            }
+
+    .property-check-content {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .property-check-title {
+        color: #f3f0e8;
+        font-size: 14px;
+        font-weight: 650;
+    }
+
+    .property-check-description {
+        color: #aaa99f;
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+    .property-form-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        margin-top: 32px;
+        padding-top: 25px;
+        border-top: 1px solid rgba(243, 240, 232, .12);
+    }
+
+    .property-btn-primary,
+    .property-btn-secondary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        min-height: 48px;
+        padding: 12px 22px;
+        border-radius: 7px;
+        font-size: 14px;
+        font-weight: 650;
+        text-decoration: none;
+        cursor: pointer;
+        transition: background .2s, border-color .2s;
+    }
+
+    .property-btn-primary {
+        border: 1px solid #c6a879;
+        background: #c6a879;
+        color: #11120f;
+    }
+
+        .property-btn-primary:hover {
+            border-color: #dfc194;
+            background: #dfc194;
+            color: #11120f;
+        }
+
+    .property-btn-secondary {
+        border: 1px solid rgba(243, 240, 232, .25);
+        background: transparent;
+        color: #f3f0e8;
+    }
+
+        .property-btn-secondary:hover {
+            border-color: #c6a879;
+            color: #dfc194;
+        }
+
+        .property-btn-primary:focus-visible,
+        .property-btn-secondary:focus-visible {
+            outline: 2px solid #dfc194;
+            outline-offset: 3px;
+        }
+
+    @@media (max-width: 650px) {
+        .property-create-page {
+            padding: 30px 14px 45px;
+        }
+
+        .property-form-grid,
+        .property-form-checks {
+            grid-template-columns: 1fr;
+        }
+
+        .property-form-full {
+            grid-column: auto;
+        }
+
+        .property-form-actions {
+            flex-direction: column;
+        }
+
+        .property-btn-primary,
+        .property-btn-secondary {
+            width: 100%;
+        }
+    }
+
+    @@media (prefers-reduced-motion: reduce) {
+        .property-form-field input,
+        .property-form-field select,
+        .property-form-field textarea,
+        .property-check-card,
+        .property-btn-primary,
+        .property-btn-secondary {
+            transition: none;
+        }
+    }
+</style>
+
+<div class="property-create-page">
+    <div class="property-create-container">
+
+        <header class="property-create-heading">
+            <p style="color:#c6a879; letter-spacing:4px; font-size:11px;">
+                ADMINISTRATION / PROPERTIES
+            </p>
+
+            <h1>Add a Commercial Property</h1>
+
+            <p>
+                Enter accurate property details. Saved properties can be
+                displayed on the public website.
+            </p>
+        </header>
+
+        <div class="property-form-card">
+            <form asp-controller="AdminProperty"
+                  asp-action="Create"
+                  method="post"
+                  enctype="multipart/form-data">
+
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="All"
+                     class="property-validation-summary"
+                     role="alert"></div>
+
+                <div class="property-form-grid">
+
+                    <div class="property-form-field property-form-full">
+                        <label asp-for="Title">Property title *</label>
+                        <input asp-for="Title"
+                               maxlength="200"
+                               placeholder="e.g. Premium Furnished Office Space"
+                               required />
+                        <span asp-validation-for="Title"
+                              class="property-validation"></span>
+                    </div>
+
+                    <div class="property-form-field property-form-full">
+                        <label asp-for="Description">Description *</label>
+                        <textarea asp-for="Description"
+                                  maxlength="5000"
+                                  placeholder="Describe the property, facilities and key features..."
+                                  required></textarea>
+                        <span asp-validation-for="Description"
+                              class="property-validation"></span>
+                    </div>
+
+                    
+                    <div class="property-form-field property-form-full">
+                        <label for="coverImage">Property Cover Image *</label>
+                        <input type="file"
+                               id="coverImage"
+                               name="coverImage"
+                               accept="image/jpeg,image/png,image/webp"
+                               required />
+                        <small style="display:block; margin-top:8px; color:#aaa99f;">
+                            Required. Accepted formats: JPG, PNG, WEBP. Maximum size will be validated on the server.
+                        </small>
+                    </div>
+
+
+                    <div class="property-form-field">
+                        <label asp-for="Sector">Sector *</label>
+                        <input asp-for="Sector"
+                               maxlength="100"
+                               placeholder="e.g. Sector 75"
+                               required />
+                        <span asp-validation-for="Sector"
+                              class="property-validation"></span>
+                    </div>
+
+                    <div class="property-form-field">
+                        <label asp-for="City">City *</label>
+                        <input asp-for="City"
+                               maxlength="100"
+                               placeholder="e.g. Mohali"
+                               required />
+                        <span asp-validation-for="City"
+                              class="property-validation"></span>
+                    </div>
+
+                    <div class="property-form-field property-form-full">
+                        <label asp-for="AddressLine">Address</label>
+                        <input asp-for="AddressLine"
+                               maxlength="250"
+                               placeholder="Building, street or landmark" />
+                        <span asp-validation-for="AddressLine"
+                              class="property-validation"></span>
+                    </div>
+
+                    <div class="property-form-field">
+                        <label asp-for="FurnishingType">Furnishing type *</label>
+
+                        <select asp-for="FurnishingType" required>
+                            <option value="">Select furnishing type</option>
+                            <option value="1">Fully Furnished</option>
+                            <option value="3">Unfurnished</option>
+                        </select>
+
+                        <span asp-validation-for="FurnishingType"
+                              class="property-validation"></span>
+                    </div>
+
+                    <div class="property-form-field">
+                        <label asp-for="AreaSqFt">Area (sq. ft.)</label>
+                        <input asp-for="AreaSqFt"
+                               type="number"
+                               min="1"
+                               step="any"
+                               placeholder="e.g. 1500" />
+                        <span asp-validation-for="AreaSqFt"
+                              class="property-validation"></span>
+                    </div>
+
+                    <div class="property-form-field">
+                        <label asp-for="SeatingCapacity">Seating capacity *</label>
+                        <input asp-for="SeatingCapacity"
+                               type="number"
+                               min="0"
+                               required />
+                        <span asp-validation-for="SeatingCapacity"
+                              class="property-validation"></span>
+                    </div>
+
+                    <div class="property-form-field">
+                        <label asp-for="PricePerMonth">Monthly rent (₹) *</label>
+                        <input asp-for="PricePerMonth"
+                               type="number"
+                               min="0"
+                               step="0.01"
+                               required />
+                        <span asp-validation-for="PricePerMonth"
+                              class="property-validation"></span>
+                    </div>
+
+                    <div class="property-form-field">
+                        <label asp-for="MaintenanceCharges">
+                            Maintenance charges (₹) *
+                        </label>
+                        <input asp-for="MaintenanceCharges"
+                               type="number"
+                               min="0"
+                               step="0.01"
+                               required />
+                        <span asp-validation-for="MaintenanceCharges"
+                              class="property-validation"></span>
+                    </div>
+
+                    <div class="property-form-field">
+                        <label asp-for="SecurityDeposit">Security deposit (₹)</label>
+                        <input asp-for="SecurityDeposit"
+                               type="number"
+                               min="0"
+                               step="0.01" />
+                        <span asp-validation-for="SecurityDeposit"
+                              class="property-validation"></span>
+                    </div>
+
+                    <div class="property-form-field">
+                        <label asp-for="MinLeaseMonths">
+                            Minimum lease (months) *
+                        </label>
+                        <input asp-for="MinLeaseMonths"
+                               type="number"
+                               min="1"
+                               required />
+                        <span asp-validation-for="MinLeaseMonths"
+                              class="property-validation"></span>
+                    </div>
+
+                    <div class="property-form-field">
+                        <label asp-for="Latitude">Latitude</label>
+                        <input asp-for="Latitude"
+                               type="number"
+                               min="-90"
+                               max="90"
+                               step="any"
+                               placeholder="e.g. 30.7046" />
+                        <span asp-validation-for="Latitude"
+                              class="property-validation"></span>
+                    </div>
+
+                    <div class="property-form-field">
+                        <label asp-for="Longitude">Longitude</label>
+                        <input asp-for="Longitude"
+                               type="number"
+                               min="-180"
+                               max="180"
+                               step="any"
+                               placeholder="e.g. 76.7179" />
+                        <span asp-validation-for="Longitude"
+                              class="property-validation"></span>
+                    </div>
+
+                    <div class="property-form-field">
+                        <label asp-for="DisplayOrder">Display order</label>
+                        <input asp-for="DisplayOrder"
+                               type="number"
+                               min="0" />
+                        <span asp-validation-for="DisplayOrder"
+                              class="property-validation"></span>
+                    </div>
+
+                </div>
+
+                <div class="property-form-checks">
+
+                    <label class="property-check-card">
+                        <input asp-for="IsAvailable" type="checkbox" />
+
+                        <span class="property-check-content">
+                            <span class="property-check-title">
+                                Available for lease
+                            </span>
+                            <span class="property-check-description">
+                                Allow customers to enquire about this property.
+                            </span>
+                        </span>
+                    </label>
+
+                    <label class="property-check-card">
+                        <input asp-for="IsFeatured" type="checkbox" />
+
+                        <span class="property-check-content">
+                            <span class="property-check-title">
+                                Feature on homepage
+                            </span>
+                            <span class="property-check-description">
+                                Mark this property as featured.
+                            </span>
+                        </span>
+                    </label>
+
+                </div>
+
+                <div class="property-form-actions">
+                    <button type="submit" class="property-btn-primary">
+                        Save Property <span aria-hidden="true">→</span>
+                    </button>
+
+                    <a asp-controller="AdminProperty"
+                       asp-action="Properties"
+                       class="property-btn-secondary">
+                        Cancel
+                    </a>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.5/jquery.validate.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/4.0.0/jquery.validate.unobtrusive.min.js"></script>
+}

@@ -1,0 +1,373 @@
+﻿@model SoniOfficeSpaces.Application.Models.AdminLoginRequest
+
+@{
+    ViewData["Title"] = "Admin Login";
+    Layout = "_Layout";
+}
+
+<style>
+    .admin-login-page {
+        --gold: #c6a879;
+        --gold-light: #dfc194;
+        --dark: #11120f;
+        --muted: #aaa99f;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        min-height: 720px;
+        background: var(--dark);
+        color: #f3f0e8;
+    }
+
+    .login-brand-panel {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 60px 8%;
+        overflow: hidden;
+        background: radial-gradient(ellipse at 70% 35%, rgba(198,168,121,.16), transparent 48%), linear-gradient(135deg, #191914, #0b0c0a 75%);
+        border-right: 1px solid rgba(198,168,121,.2);
+    }
+
+        .login-brand-panel::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            opacity: .18;
+            background: repeating-linear-gradient( 90deg, transparent 0, transparent 42px, rgba(198,168,121,.15) 43px, transparent 45px );
+            pointer-events: none;
+        }
+
+    .brand-monogram {
+        position: relative;
+        max-width: 560px;
+        text-align: center;
+    }
+
+    .gothic-wordmark {
+        margin: 0;
+        color: var(--gold-light);
+        font-family: "Old English Text MT", "UnifrakturCook", "Blackletter", Georgia, serif;
+        font-size: clamp(76px, 10vw, 145px);
+        font-weight: 700;
+        line-height: 1;
+        letter-spacing: -4px;
+        text-shadow: 0 4px 30px rgba(198,168,121,.12);
+    }
+
+    .brand-subtitle {
+        margin-top: 20px;
+        color: #e4d0ae;
+        font-family: Georgia, serif;
+        font-size: clamp(15px, 2vw, 24px);
+        letter-spacing: clamp(5px, 1vw, 12px);
+        text-transform: uppercase;
+    }
+
+    .brand-rule {
+        width: 140px;
+        height: 1px;
+        margin: 30px auto;
+        background: var(--gold);
+    }
+
+    .brand-description {
+        color: #d4d0c6;
+        font-size: 11px;
+        letter-spacing: 5px;
+        line-height: 2.5;
+        text-transform: uppercase;
+    }
+
+    .login-form-panel {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 60px clamp(22px, 5vw, 76px);
+        background: radial-gradient(ellipse at 100% 0%, rgba(198,168,121,.07), transparent 55%), #10110f;
+    }
+
+    .login-card {
+        width: 100%;
+        max-width: 480px;
+        padding: clamp(26px, 4vw, 46px);
+        border: 1px solid rgba(243,240,232,.15);
+        border-radius: 12px;
+        background: rgba(22,23,20,.82);
+        box-shadow: 0 25px 80px rgba(0,0,0,.22);
+    }
+
+    .login-eyebrow {
+        margin-bottom: 18px;
+        color: var(--gold);
+        font-size: 10px;
+        letter-spacing: 5px;
+        text-align: center;
+        text-transform: uppercase;
+    }
+
+    .login-heading {
+        margin: 0 0 12px;
+        color: #f3f0e8;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(30px, 3vw, 42px);
+        font-weight: 400;
+        text-align: center;
+    }
+
+    .login-description {
+        margin: 0 0 32px;
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.8;
+        text-align: center;
+    }
+
+    .login-field {
+        margin-bottom: 22px;
+    }
+
+        .login-field label {
+            display: block;
+            margin-bottom: 9px;
+            color: #f3f0e8;
+            font-family: Georgia, serif;
+            font-size: 14px;
+        }
+
+    .login-input {
+        display: block;
+        box-sizing: border-box;
+        width: 100%;
+        min-height: 54px;
+        padding: 13px 15px;
+        border: 1px solid rgba(243,240,232,.2);
+        border-radius: 5px;
+        outline: none;
+        background: #171815;
+        color: #f3f0e8;
+        font: inherit;
+        transition: border-color .2s, box-shadow .2s;
+    }
+
+        .login-input::placeholder {
+            color: #77776f;
+        }
+
+        .login-input:focus {
+            border-color: var(--gold);
+            box-shadow: 0 0 0 3px rgba(198,168,121,.12);
+        }
+
+    .login-validation {
+        margin: 0 0 18px;
+        color: #f0a09a;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    .login-field-error {
+        display: block;
+        margin-top: 7px;
+        color: #f0a09a;
+        font-size: 12px;
+    }
+
+    .login-remember {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 4px 0 26px;
+        color: #d4d0c6;
+        font-size: 13px;
+    }
+
+        .login-remember input {
+            width: 17px;
+            height: 17px;
+            accent-color: var(--gold);
+        }
+
+    .login-submit {
+        display: block;
+        width: 100%;
+        min-height: 60px;
+        padding: 14px;
+        border: 1px solid var(--gold-light);
+        border-radius: 5px;
+        background: linear-gradient(110deg, #dfc194, #b58a57);
+        color: #11120f;
+        cursor: pointer;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 19px;
+        font-weight: 700;
+        transition: filter .2s, transform .2s;
+    }
+
+        .login-submit:hover {
+            filter: brightness(1.08);
+            transform: translateY(-1px);
+        }
+
+        .login-submit:focus-visible {
+            outline: 2px solid #f3f0e8;
+            outline-offset: 4px;
+        }
+
+        .login-submit:disabled {
+            cursor: wait;
+            opacity: .7;
+            transform: none;
+        }
+
+    .login-security-note {
+        margin: 24px 0 0;
+        color: #88887f;
+        font-size: 11px;
+        line-height: 1.7;
+        text-align: center;
+    }
+
+    @@media (max-width: 800px) {
+        .admin-login-page {
+            grid-template-columns: 1fr;
+        }
+
+        .login-brand-panel {
+            min-height: 260px;
+            padding: 40px 20px;
+            border-right: 0;
+            border-bottom: 1px solid rgba(198,168,121,.2);
+        }
+
+        .gothic-wordmark {
+            font-size: clamp(66px, 16vw, 100px);
+        }
+
+        .brand-subtitle {
+            margin-top: 12px;
+            font-size: 14px;
+            letter-spacing: 6px;
+        }
+
+        .brand-rule {
+            margin: 18px auto;
+        }
+
+        .brand-description {
+            font-size: 9px;
+            letter-spacing: 3px;
+        }
+
+        .login-form-panel {
+            padding: 35px 18px 50px;
+        }
+    }
+
+    @@media (max-width: 420px) {
+        .login-card {
+            padding: 25px 20px;
+        }
+
+        .gothic-wordmark {
+            letter-spacing: -2px;
+        }
+    }
+</style>
+
+<div class="admin-login-page">
+    <section class="login-brand-panel"
+             aria-label="Soni Office Spaces branding">
+        <div class="brand-monogram">
+            <h1 class="gothic-wordmark">Soni</h1>
+            <div class="brand-subtitle">Office Spaces</div>
+            <div class="brand-rule"></div>
+            <div class="brand-description">
+                Commercial Real Estate<br />
+                Mohali · Chandigarh
+            </div>
+        </div>
+    </section>
+
+    <section class="login-form-panel">
+        <div class="login-card">
+            <div class="login-eyebrow">Admin Access</div>
+
+            <h2 class="login-heading">Welcome Back</h2>
+
+            <p class="login-description">
+                Sign in to manage your properties, enquiries and office spaces.
+            </p>
+
+            <form asp-controller="AdminAccount"
+                  asp-action="Login"
+                  method="post"
+                  id="adminLoginForm">
+
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="ModelOnly"
+                     class="login-validation"
+                     role="alert"
+                     aria-live="polite"></div>
+
+                <div class="login-field">
+                    <label for="Username">Username</label>
+                    <input id="Username"
+                           name="Username"
+                           type="text"
+                           class="login-input"
+                           placeholder="Enter your username"
+                           autocomplete="username"
+                           maxlength="50"
+                           required
+                           autofocus
+                           value="@Model?.Username" />
+
+                    <span asp-validation-for="Username"
+                          class="login-field-error"></span>
+                </div>
+
+                <div class="login-field">
+                    <label for="Password">Password</label>
+                    <input id="Password"
+                           name="Password"
+                           type="password"
+                           class="login-input"
+                           placeholder="Enter your password"
+                           autocomplete="current-password"
+                           maxlength="128"
+                           required />
+
+                    <span asp-validation-for="Password"
+                          class="login-field-error"></span>
+                </div>
+
+                <label class="login-remember" for="RememberMe">
+                    <input id="RememberMe"
+                           name="RememberMe"
+                           type="checkbox"
+                           value="true"
+                    @(Model?.RememberMe == true ? "checked" : null) />
+                    <span>Remember me</span>
+                </label>
+
+                <input type="hidden" name="RememberMe" value="false" />
+
+                <button type="submit"
+                        class="login-submit"
+                        id="loginSubmitButton">
+                    Sign In <span aria-hidden="true">→</span>
+                </button>
+            </form>
+
+            <p class="login-security-note">
+                Restricted access for authorised Soni Office Spaces administrators.
+            </p>
+        </div>
+    </section>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

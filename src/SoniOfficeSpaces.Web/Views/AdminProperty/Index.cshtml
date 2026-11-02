@@ -1,0 +1,206 @@
+﻿@{
+    ViewData["Title"] = "Admin Dashboard";
+    Layout = "_Layout";
+}
+
+<style>
+    .admin-dashboard {
+        min-height: 75vh;
+        padding: 48px 20px;
+        background: #11120f;
+        color: #f3f0e8;
+    }
+
+    .admin-dashboard-container {
+        max-width: 1100px;
+        margin: 0 auto;
+    }
+
+    .admin-dashboard-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 20px;
+        margin-bottom: 32px;
+    }
+
+    .admin-dashboard h1 {
+        margin-bottom: 8px;
+        color: #dfc194;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(30px, 4vw, 42px);
+    }
+
+    .admin-dashboard p {
+        color: #aaa99f;
+        line-height: 1.6;
+    }
+
+    .admin-dashboard-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .admin-dashboard-card {
+        padding: 26px;
+        border: 1px solid rgba(198, 168, 121, .3);
+        border-radius: 10px;
+        background: #1a1b17;
+    }
+
+        .admin-dashboard-card h2 {
+            margin-bottom: 12px;
+            color: #dfc194;
+            font-size: 21px;
+        }
+
+        .admin-dashboard-card p {
+            margin-bottom: 22px;
+        }
+
+    .admin-dashboard-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .admin-btn {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 44px;
+        padding: 12px 18px;
+        border: 1px solid #c6a879;
+        border-radius: 6px;
+        background: #c6a879;
+        color: #11120f;
+        font-size: 14px;
+        font-weight: 700;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+        .admin-btn:hover {
+            background: #dfc194;
+            border-color: #dfc194;
+            color: #11120f;
+        }
+
+    .admin-btn-outline {
+        background: transparent;
+        color: #f3f0e8;
+        border-color: rgba(243, 240, 232, .3);
+    }
+
+        .admin-btn-outline:hover {
+            background: #25251f;
+            color: #dfc194;
+            border-color: #c6a879;
+        }
+
+    .admin-btn-danger {
+        background: transparent;
+        border-color: #b96c63;
+        color: #f0a09a;
+    }
+
+        .admin-btn-danger:hover {
+            background: #442522;
+            border-color: #f0a09a;
+            color: #fff;
+        }
+
+    .admin-btn:focus-visible {
+        outline: 2px solid #dfc194;
+        outline-offset: 3px;
+    }
+
+    @@media (max-width: 650px) {
+        .admin-dashboard {
+            padding: 30px 14px;
+        }
+
+        .admin-dashboard-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .admin-dashboard-header {
+            align-items: flex-start;
+        }
+
+        .admin-dashboard-actions {
+            flex-direction: column;
+        }
+
+        .admin-btn {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="admin-dashboard">
+    <div class="admin-dashboard-container">
+
+        <header class="admin-dashboard-header">
+            <div>
+                <h1>Admin Dashboard</h1>
+                <p>Manage your commercial office properties.</p>
+            </div>
+
+            <form asp-controller="AdminAccount"
+                  asp-action="Logout"
+                  method="post">
+                @Html.AntiForgeryToken()
+
+                <button type="submit"
+                        class="admin-btn admin-btn-danger">
+                    Logout
+                </button>
+            </form>
+        </header>
+
+        <div class="admin-dashboard-grid">
+
+            <section class="admin-dashboard-card">
+                <h2>Properties</h2>
+
+                <p>
+                    View your existing commercial properties and manage
+                    their details and availability.
+                </p>
+
+                <div class="admin-dashboard-actions">
+                    <a asp-controller="AdminProperty"
+                       asp-action="Properties"
+                       class="admin-btn">
+                        Manage Properties →
+                    </a>
+
+                    <a asp-controller="AdminProperty"
+                       asp-action="Create"
+                       class="admin-btn admin-btn-outline">
+                        + Add Property
+                    </a>
+                </div>
+            </section>
+
+            <section class="admin-dashboard-card">
+                <h2>Public Website</h2>
+
+                <p>
+                    Open the public website to review the customer-facing
+                    property listing page.
+                </p>
+
+                <a asp-controller="Home"
+                   asp-action="Index"
+                   class="admin-btn admin-btn-outline">
+                    View Website ↗
+                </a>
+            </section>
+
+        </div>
+    </div>
+</div>

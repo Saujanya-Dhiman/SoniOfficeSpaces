@@ -1,0 +1,631 @@
+﻿@using System.Globalization
+@using System.Linq
+@model IReadOnlyList<SoniOfficeSpaces.Domain.Entities.Property>
+
+@{
+    ViewData["Title"] = "Manage Properties";
+    Layout = "_Layout";
+
+    var properties = Model ?? Array.Empty<SoniOfficeSpaces.Domain.Entities.Property>();
+    var totalCount = properties.Count;
+    var availableCount = properties.Count(p => p.IsAvailable);
+    var unavailableCount = totalCount - availableCount;
+    var inr = CultureInfo.GetCultureInfo("en-IN");
+}
+
+<style>
+    .sos-admin-properties {
+        --bg: #0d0d0f;
+        --surface: #151519;
+        --surface-alt: #1d1d23;
+        --border: #303039;
+        --gold: #c8a951;
+        --gold-light: #e2c675;
+        --text: #f4f1ea;
+        --muted: #a1a1aa;
+        --green: #4fbf8b;
+        background: var(--bg);
+        color: var(--text);
+        min-height: 80vh;
+        padding: 40px 20px 56px;
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+        .sos-admin-properties *,
+        .sos-admin-properties *::before,
+        .sos-admin-properties *::after {
+            box-sizing: border-box;
+        }
+
+    .sos-ap-shell {
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .sos-ap-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 20px;
+        margin-bottom: 28px;
+    }
+
+    .sos-ap-eyebrow {
+        display: inline-block;
+        margin-bottom: 10px;
+        color: var(--gold);
+        font-size: .72rem;
+        font-weight: 700;
+        letter-spacing: .16em;
+        text-transform: uppercase;
+    }
+
+    .sos-ap-title {
+        margin: 0 0 10px;
+        color: var(--text);
+        font-size: clamp(1.7rem, 3vw, 2.3rem);
+        font-weight: 750;
+        line-height: 1.2;
+    }
+
+    .sos-ap-subtitle {
+        max-width: 650px;
+        margin: 0;
+        color: var(--muted);
+        font-size: .95rem;
+        line-height: 1.7;
+    }
+
+    .sos-ap-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .sos-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 42px;
+        padding: 11px 17px;
+        border: 1px solid transparent;
+        border-radius: 9px;
+        font-size: .9rem;
+        font-weight: 650;
+        text-decoration: none;
+        transition: .2s ease;
+    }
+
+        .sos-btn:focus-visible {
+            outline: 2px solid var(--gold-light);
+            outline-offset: 3px;
+        }
+
+    .sos-btn-gold {
+        background: var(--gold);
+        border-color: var(--gold);
+        color: #141414;
+    }
+
+        .sos-btn-gold:hover {
+            background: var(--gold-light);
+            border-color: var(--gold-light);
+            color: #141414;
+            text-decoration: none;
+            transform: translateY(-1px);
+        }
+
+    .sos-btn-ghost {
+        background: transparent;
+        border-color: var(--border);
+        color: var(--text);
+    }
+
+        .sos-btn-ghost:hover {
+            border-color: var(--gold);
+            color: var(--gold-light);
+            text-decoration: none;
+        }
+
+    .sos-ap-stats {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+        margin-bottom: 26px;
+    }
+
+    .sos-ap-stat {
+        position: relative;
+        overflow: hidden;
+        padding: 22px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 13px;
+    }
+
+        .sos-ap-stat::before {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            width: 3px;
+            background: var(--gold);
+            content: "";
+        }
+
+    .sos-ap-stat-label {
+        display: block;
+        margin-bottom: 12px;
+        color: var(--muted);
+        font-size: .75rem;
+        font-weight: 700;
+        letter-spacing: .1em;
+        text-transform: uppercase;
+    }
+
+    .sos-ap-stat-value {
+        color: var(--gold);
+        font-size: 2rem;
+        font-weight: 750;
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .sos-ap-stat--available .sos-ap-stat-value {
+        color: var(--green);
+    }
+
+    .sos-ap-stat--unavailable .sos-ap-stat-value {
+        color: var(--muted);
+    }
+
+    .sos-ap-panel {
+        overflow: hidden;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 13px;
+    }
+
+    .sos-ap-panel-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 19px 22px;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .sos-ap-panel-title {
+        margin: 0;
+        color: var(--text);
+        font-size: 1.05rem;
+        font-weight: 700;
+    }
+
+    .sos-ap-count {
+        padding: 6px 10px;
+        background: var(--surface-alt);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        color: var(--muted);
+        font-size: .8rem;
+    }
+
+    .sos-ap-table-wrap {
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .sos-ap-table {
+        width: 100%;
+        min-width: 1050px;
+        border-collapse: collapse;
+        font-size: .9rem;
+    }
+
+        .sos-ap-table thead th {
+            padding: 15px 18px;
+            background: var(--surface-alt);
+            border-bottom: 1px solid var(--border);
+            color: var(--muted);
+            font-size: .7rem;
+            font-weight: 750;
+            letter-spacing: .1em;
+            text-align: left;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .sos-ap-table tbody td {
+            padding: 17px 18px;
+            border-bottom: 1px solid rgba(255, 255, 255, .06);
+            color: var(--text);
+            vertical-align: middle;
+        }
+
+        .sos-ap-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .sos-ap-table tbody tr:hover {
+            background: rgba(200, 169, 81, .045);
+        }
+
+        .sos-ap-table .sos-ap-num {
+            text-align: right;
+            white-space: nowrap;
+            font-variant-numeric: tabular-nums;
+        }
+
+    .sos-ap-property-title {
+        display: block;
+        min-width: 140px;
+        font-weight: 700;
+        overflow-wrap: anywhere;
+    }
+
+    .sos-ap-secondary {
+        display: block;
+        margin-top: 5px;
+        color: var(--muted);
+        font-size: .78rem;
+    }
+
+    .sos-ap-type {
+        display: inline-block;
+        padding: 5px 9px;
+        background: rgba(200, 169, 81, .09);
+        border: 1px solid rgba(200, 169, 81, .22);
+        border-radius: 6px;
+        color: var(--gold-light);
+        font-size: .78rem;
+        white-space: nowrap;
+    }
+
+    .sos-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 6px 10px;
+        border: 1px solid transparent;
+        border-radius: 20px;
+        font-size: .75rem;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+        .sos-badge::before {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: currentColor;
+            content: "";
+        }
+
+    .sos-badge--available {
+        background: rgba(79, 191, 139, .1);
+        border-color: rgba(79, 191, 139, .25);
+        color: var(--green);
+    }
+
+    .sos-badge--unavailable {
+        background: rgba(255, 255, 255, .05);
+        border-color: rgba(255, 255, 255, .12);
+        color: #b9b9c4;
+    }
+
+    .sos-ap-empty {
+        padding: 48px 24px;
+        background: var(--surface);
+        border: 1px dashed var(--border);
+        border-radius: 13px;
+        text-align: center;
+    }
+
+    .sos-ap-empty-icon {
+        display: grid;
+        place-items: center;
+        width: 60px;
+        height: 60px;
+        margin: 0 auto 18px;
+        background: var(--surface-alt);
+        border: 1px solid var(--border);
+        border-radius: 50%;
+        color: var(--gold);
+    }
+
+    .sos-ap-empty-title {
+        margin: 0 0 10px;
+        color: var(--text);
+        font-size: 1.25rem;
+        font-weight: 700;
+    }
+
+    .sos-ap-empty-text {
+        max-width: 530px;
+        margin: 0 auto 22px;
+        color: var(--muted);
+        font-size: .93rem;
+        line-height: 1.7;
+    }
+
+    .sos-sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+    }
+
+    @@media (max-width: 760px) {
+        .sos-admin-properties {
+            padding: 28px 14px 40px;
+        }
+
+        .sos-ap-header {
+            align-items: stretch;
+            flex-direction: column;
+        }
+
+        .sos-ap-actions {
+            width: 100%;
+        }
+
+            .sos-ap-actions .sos-btn {
+                flex: 1;
+            }
+
+        .sos-ap-stats {
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .sos-ap-stat {
+            padding: 18px;
+        }
+
+        .sos-ap-stat-value {
+            font-size: 1.7rem;
+        }
+    }
+
+    @@media (max-width: 420px) {
+        .sos-ap-actions {
+            flex-direction: column;
+        }
+
+        .sos-ap-empty {
+            padding: 34px 16px;
+        }
+    }
+
+    @@media (prefers-reduced-motion: reduce) {
+        .sos-btn {
+            transition: none;
+        }
+    }
+</style>
+
+<div class="sos-admin-properties">
+    <div class="sos-ap-shell">
+
+        <header class="sos-ap-header">
+            <div>
+                <span class="sos-ap-eyebrow">
+                    Admin / Property Management
+                </span>
+
+                <h1 class="sos-ap-title">Manage Properties</h1>
+
+                <p class="sos-ap-subtitle">
+                    Manage your commercial spaces, review property details
+                    and track availability across SoniOfficeSpaces.
+                </p>
+            </div>
+
+            <div class="sos-ap-actions">
+                <a asp-controller="AdminProperty"
+                   asp-action="Index"
+                   class="sos-btn sos-btn-ghost">
+                    Back to Dashboard
+                </a>
+
+                <a asp-controller="AdminProperty"
+                   asp-action="Create"
+                   class="sos-btn sos-btn-gold">
+                    <span aria-hidden="true">+</span>
+                    Add Property
+                </a>
+            </div>
+        </header>
+
+        <section class="sos-ap-stats" aria-label="Property summary">
+            <div class="sos-ap-stat">
+                <span class="sos-ap-stat-label">Total Properties</span>
+                <span class="sos-ap-stat-value">@totalCount</span>
+            </div>
+
+            <div class="sos-ap-stat sos-ap-stat--available">
+                <span class="sos-ap-stat-label">Available</span>
+                <span class="sos-ap-stat-value">@availableCount</span>
+            </div>
+
+            <div class="sos-ap-stat sos-ap-stat--unavailable">
+                <span class="sos-ap-stat-label">Unavailable</span>
+                <span class="sos-ap-stat-value">@unavailableCount</span>
+            </div>
+        </section>
+
+        @if (totalCount == 0)
+        {
+            <section class="sos-ap-empty"
+                     aria-labelledby="sos-empty-title">
+
+                <div class="sos-ap-empty-icon" aria-hidden="true">
+                    <svg width="27"
+                         height="27"
+                         viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.6"
+                         stroke-linecap="round"
+                         stroke-linejoin="round">
+                        <path d="M3 21h18" />
+                        <path d="M5 21V7l7-4 7 4v14" />
+                        <path d="M9 21v-6h6v6" />
+                    </svg>
+                </div>
+
+                <h2 class="sos-ap-empty-title" id="sos-empty-title">
+                    No properties added yet
+                </h2>
+
+                <p class="sos-ap-empty-text">
+                    Your property inventory is currently empty. Add your first
+                    commercial space to start managing its rent, location,
+                    furnishing and availability.
+                </p>
+
+                <a asp-controller="AdminProperty"
+                   asp-action="Create"
+                   class="sos-btn sos-btn-gold">
+                    <span aria-hidden="true">+</span>
+                    Add Your First Property
+                </a>
+            </section>
+        }
+        else
+        {
+            <section class="sos-ap-panel" aria-label="Property list">
+
+                <div class="sos-ap-panel-head">
+                    <h2 class="sos-ap-panel-title">All Properties</h2>
+
+                    <span class="sos-ap-count">
+                        @totalCount
+                        @(totalCount == 1 ? "property" : "properties")
+                    </span>
+                </div>
+
+                <div class="sos-ap-table-wrap"
+                     role="region"
+                     aria-label="Properties table; scroll horizontally on small screens"
+                     tabindex="0">
+
+                    <table class="sos-ap-table">
+                        <caption class="sos-sr-only">
+                            Commercial properties managed by SoniOfficeSpaces
+                        </caption>
+
+                        <thead>
+                            <tr>
+                                <th scope="col">Property</th>
+                                <th scope="col">Sector</th>
+                                <th scope="col">City</th>
+                                <th scope="col">Description</th>
+                                <th scope="col">Furnishing</th>
+                                <th scope="col" class="sos-ap-num">Area (sq. ft.)</th>
+                                <th scope="col" class="sos-ap-num">Seating</th>
+                                <th scope="col" class="sos-ap-num">Monthly Rent</th>
+                                <th scope="col">Availability</th>
+                                <th scope="col">Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var property in properties)
+                            {
+                                <tr>
+                                    <td>
+                                        <span class="sos-ap-property-title">
+                                            @(string.IsNullOrWhiteSpace(property.Title)
+                                                ? "Untitled Property"
+                                                : property.Title)
+                                        </span>
+
+                                        <span class="sos-ap-secondary">
+                                            @property.AddressLine
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        @(string.IsNullOrWhiteSpace(property.Sector)
+                                            ? "—"
+                                            : property.Sector)
+                                    </td>
+                                    <td>
+                                        @(string.IsNullOrWhiteSpace(property.City)
+                                            ? "—"
+                                            : property.City)
+                                    </td>
+                                    <td>
+                                        <span class="sos-ap-secondary">
+                                            @(string.IsNullOrWhiteSpace(property.Description)
+                                                ? "No description available"
+                                                : property.Description)
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <span class="sos-ap-type">
+                                            @property.FurnishingType
+                                        </span>
+                                    </td>
+
+                                    <td class="sos-ap-num">
+                                        @(property.AreaSqFt.HasValue
+                                            ? property.AreaSqFt.Value.ToString("N0", inr)
+                                            : "—")
+                                    </td>
+
+                                    <td class="sos-ap-num">
+
+                                        @property.SeatingCapacity.ToString("N0", inr)
+                                    </td>
+
+                                    <td class="sos-ap-num">
+                                        @property.PricePerMonth.ToString("C0", inr)
+                                    </td>
+
+                                    <td>
+                                        @if (property.IsAvailable)
+                                        {
+                                            <span class="sos-badge sos-badge--available">
+                                                Available
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="sos-badge sos-badge--unavailable">
+                                                Unavailable
+                                            </span>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        <a asp-controller="AdminProperty"
+                                           asp-action="Edit"
+                                           asp-route-id="@property.Id"
+                                           class="sos-btn sos-btn-ghost"
+                                           aria-label="Edit @property.Title">
+                                            Edit
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        }
+
+    </div>
+</div>
