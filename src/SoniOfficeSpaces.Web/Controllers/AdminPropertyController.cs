@@ -50,8 +50,33 @@ public class AdminPropertyController : Controller
     }
 
     [HttpGet]
-    public IActionResult Index()
+    public async Task<IActionResult> Index(
+    CancellationToken cancellationToken)
     {
+        var properties = await _propertyRepository.GetAllAsync(
+       cancellationToken);
+
+        // Dynamic dashboard statistics
+        var totalProperties = properties.Count;
+
+        var availableProperties = properties.Count(
+            p => p.IsAvailable);
+
+        var unavailableProperties =
+            totalProperties - availableProperties;
+
+        // Latest 5 properties
+        var recentProperties = properties
+            .OrderByDescending(p => p.CreatedAt)
+            .Take(5)
+            .ToList();
+
+        // Pass data to Dashboard View
+        ViewData["TotalProperties"] = totalProperties;
+        ViewData["AvailableProperties"] = availableProperties;
+        ViewData["UnavailableProperties"] = unavailableProperties;
+        ViewData["RecentProperties"] = recentProperties;
+
         return View();
     }
 
@@ -141,6 +166,7 @@ public class AdminPropertyController : Controller
             Description = request.Description.Trim(),
             Sector = request.Sector.Trim(),
             AddressLine = request.AddressLine?.Trim(),
+            GoogleMapsUrl = request.GoogleMapsUrl?.Trim(),
             City = request.City.Trim(),
             Latitude = request.Latitude,
             Longitude = request.Longitude,
@@ -217,6 +243,7 @@ public class AdminPropertyController : Controller
                 Description = property.Description,
                 Sector = property.Sector,
                 AddressLine = property.AddressLine,
+                GoogleMapsUrl = property.GoogleMapsUrl,
                 City = property.City,
                 Latitude = property.Latitude,
                 Longitude = property.Longitude,
@@ -233,6 +260,44 @@ public class AdminPropertyController : Controller
             };
 
         return ReturnEditView(request, property);
+    }
+
+    // VIEW PROPERTY
+    [HttpGet]
+    public async Task<IActionResult> Details(
+        Guid id,
+        CancellationToken cancellationToken)
+    {
+        var property = await _propertyRepository.GetByIdAsync(
+            id,
+            cancellationToken);
+
+        if (property == null)
+            return NotFound();
+
+        return View(property);
+    }
+
+    // DELETE PROPERTY
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Delete(
+        Guid id,
+        CancellationToken cancellationToken)
+    {
+        var deleted = await _propertyRepository.SoftDeleteAsync(
+            id,
+            cancellationToken);
+
+        if (!deleted)
+        {
+            TempData["ErrorMessage"] = "Property not found.";
+            return RedirectToAction(nameof(Properties));
+        }
+
+        TempData["SuccessMessage"] = "Property deleted successfully.";
+
+        return RedirectToAction(nameof(Properties));
     }
 
     [HttpPost]
@@ -459,6 +524,7 @@ public class AdminPropertyController : Controller
         property.Description = request.Description.Trim();
         property.Sector = request.Sector.Trim();
         property.AddressLine = request.AddressLine?.Trim();
+        property.GoogleMapsUrl = request.GoogleMapsUrl?.Trim();
         property.City = request.City.Trim();
         property.Latitude = request.Latitude;
         property.Longitude = request.Longitude;

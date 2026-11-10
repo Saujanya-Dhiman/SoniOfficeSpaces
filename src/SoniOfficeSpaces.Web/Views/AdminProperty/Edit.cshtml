@@ -635,6 +635,18 @@
                             </div>
 
                             <div class="ep-field full">
+                                <label asp-for="GoogleMapsUrl">Google Maps Link</label>
+                                <input asp-for="GoogleMapsUrl"
+                                       type="url"
+                                       placeholder="Paste Google Maps share link" />
+                                <span asp-validation-for="GoogleMapsUrl"
+                                      class="ep-validation"></span>
+                                <small class="ep-field-hint">
+                                    Paste the Google Maps share link for this property.
+                                </small>
+                            </div>
+
+                            <div class="ep-field full">
                                 <label asp-for="City">City <span class="ep-required">*</span></label>
                                 <input asp-for="City" maxlength="100" data-preview="city" />
                                 <span asp-validation-for="City" class="ep-validation"></span>

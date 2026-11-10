@@ -19,6 +19,8 @@ public class Property : BaseEntity, ISoftDeletable
 
     public string? AddressLine { get; set; }
 
+    public string? GoogleMapsUrl { get; set; }
+
     public string City { get; set; } = "Mohali";
 
     public decimal? Latitude { get; set; }

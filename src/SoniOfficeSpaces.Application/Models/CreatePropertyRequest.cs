@@ -38,4 +38,6 @@ public class CreatePropertyRequest
     public bool IsFeatured { get; set; }
 
     public int DisplayOrder { get; set; }
+
+    public string? GoogleMapsUrl { get; set; }
 }

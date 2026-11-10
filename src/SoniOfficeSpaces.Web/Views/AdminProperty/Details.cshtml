@@ -1,0 +1,246 @@
+﻿@model SoniOfficeSpaces.Domain.Entities.Property
+
+@{
+    ViewData["Title"] = "Property Details";
+    Layout = "_AdminLayout";
+
+    var coverImage = Model.Media?
+        .Where(x => x.MediaType == SoniOfficeSpaces.Domain.Enums.MediaType.Image)
+        .OrderByDescending(x => x.IsCoverImage)
+        .ThenBy(x => x.SortOrder)
+        .FirstOrDefault();
+}
+
+<style>
+    .details-container {
+        padding: 25px;
+        color: #f5f5f5;
+    }
+
+    .details-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+        .details-header h2 {
+            color: #d6b875;
+            margin: 0;
+        }
+
+    .details-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .details-btn {
+        padding: 9px 18px;
+        border-radius: 6px;
+        text-decoration: none;
+        border: 1px solid #b99a5b;
+        color: #d6b875;
+        background: transparent;
+    }
+
+        .details-btn:hover {
+            background: #b99a5b;
+            color: #111;
+        }
+
+    .details-card {
+        background: #202020;
+        border: 1px solid #383838;
+        border-radius: 12px;
+        padding: 24px;
+        margin-bottom: 20px;
+    }
+
+    .property-cover {
+        width: 100%;
+        max-height: 380px;
+        object-fit: cover;
+        border-radius: 10px;
+        margin-bottom: 20px;
+    }
+
+    .details-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 22px;
+    }
+
+    .detail-item small {
+        display: block;
+        color: #aaa;
+        margin-bottom: 6px;
+    }
+
+    .detail-item strong {
+        color: #f5f5f5;
+        overflow-wrap: anywhere;
+    }
+
+    .details-card h4 {
+        color: #d6b875;
+        margin-bottom: 22px;
+    }
+
+    .description {
+        color: #ddd;
+        line-height: 1.7;
+        white-space: pre-line;
+    }
+
+    @@media (max-width: 768px) {
+        .details-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @@media (max-width: 480px) {
+        .details-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .details-container {
+            padding: 15px;
+        }
+    }
+</style>
+
+<div class="details-container">
+
+    <div class="details-header">
+        <h2>Property Details</h2>
+
+        <div class="details-actions">
+
+            <!-- BACK TO DASHBOARD -->
+            <a asp-controller="AdminProperty"
+               asp-action="Index"
+               class="details-btn">
+                Back to Dashboard
+            </a>
+
+            <!-- BACK TO PROPERTIES -->
+            <a asp-controller="AdminProperty"
+               asp-action="Properties"
+               class="details-btn">
+                Back to Properties
+            </a>
+
+            <!-- EDIT PROPERTY -->
+            <a asp-controller="AdminProperty"
+               asp-action="Edit"
+               asp-route-id="@Model.Id"
+               class="details-btn">
+                Edit Property
+            </a>
+
+        </div>
+    </div>
+
+    <div class="details-card">
+
+        @if (coverImage != null)
+        {
+            <img src="@coverImage.MediaUrl"
+                 alt="@coverImage.AltText"
+                 class="property-cover" />
+        }
+        else
+        {
+            <p>No cover image available.</p>
+        }
+
+        <h3>@Model.Title</h3>
+
+        <p class="description">@Model.Description</p>
+
+    </div>
+
+    <div class="details-card">
+
+        <h4>Property Information</h4>
+
+        <div class="details-grid">
+
+            <div class="detail-item">
+                <small>Sector</small>
+                <strong>@Model.Sector</strong>
+            </div>
+
+            <div class="detail-item">
+                <small>City</small>
+                <strong>@Model.City</strong>
+            </div>
+
+            <div class="detail-item">
+                <small>Address</small>
+                <strong>@(Model.AddressLine ?? "N/A")</strong>
+            </div>
+
+            <div class="detail-item">
+                <small>Furnishing</small>
+                <strong>@Model.FurnishingType</strong>
+            </div>
+
+            <div class="detail-item">
+                <small>Area</small>
+                <strong>@Model.AreaSqFt sq. ft.</strong>
+            </div>
+
+            <div class="detail-item">
+                <small>Seating Capacity</small>
+                <strong>@Model.SeatingCapacity</strong>
+            </div>
+
+            <div class="detail-item">
+                <small>Monthly Rent</small>
+                <strong>₹@Model.PricePerMonth.ToString("N0")</strong>
+            </div>
+
+            <div class="detail-item">
+                <small>Maintenance Charges</small>
+                <strong>₹@Model.MaintenanceCharges.ToString("N0")</strong>
+            </div>
+
+            <div class="detail-item">
+                <small>Security Deposit</small>
+                <strong>₹@(Model.SecurityDeposit?.ToString("N0") ?? "N/A")</strong>
+            </div>
+
+            <div class="detail-item">
+                <small>Minimum Lease</small>
+                <strong>@Model.MinLeaseMonths Months</strong>
+            </div>
+
+            <div class="detail-item">
+                <small>Availability</small>
+                <strong>@(Model.IsAvailable ? "Available" : "Unavailable")</strong>
+            </div>
+
+            <div class="detail-item">
+                <small>Featured Property</small>
+                <strong>@(Model.IsFeatured ? "Yes" : "No")</strong>
+            </div>
+
+            <div class="detail-item">
+                <small>Display Order</small>
+                <strong>@Model.DisplayOrder</strong>
+            </div>
+
+            <div class="detail-item">
+                <small>Created At</small>
+                <strong>@Model.CreatedAt.ToString("dd MMM yyyy")</strong>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

@@ -1,0 +1,372 @@
+﻿
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>@ViewData["Title"] | Soni Office Spaces Admin</title>
+
+    <style>
+            :root {
+                --admin-bg: #11120f;
+                --admin-sidebar: #171813;
+                --admin-card: #1c1d18;
+                --admin-gold: #c6a879;
+                --admin-gold-light: #dfc194;
+                --admin-text: #f3f0e8;
+                --admin-muted: #96958b;
+                --admin-border: rgba(198,168,121,.18);
+            }
+
+            * {
+                box-sizing: border-box;
+            }
+
+            body {
+                margin: 0;
+                background: var(--admin-bg);
+                color: var(--admin-text);
+                font-family: Arial, sans-serif;
+            }
+
+            .admin-shell {
+                min-height: 100vh;
+                display: flex;
+            }
+
+            .admin-sidebar {
+                width: 255px;
+                flex-shrink: 0;
+                background: var(--admin-sidebar);
+                border-right: 1px solid var(--admin-border);
+                padding: 28px 18px;
+                display: flex;
+                flex-direction: column;
+            }
+
+            .admin-brand {
+                padding: 0 12px 28px;
+                border-bottom: 1px solid var(--admin-border);
+            }
+
+                .admin-brand img {
+                    width: 175px;
+                    max-width: 100%;
+                    height: auto;
+                }
+
+            .admin-brand-label {
+                display: block;
+                color: var(--admin-muted);
+                font-size: 10px;
+                letter-spacing: 2px;
+                margin-top: 13px;
+            }
+
+            .admin-nav-label {
+                color: #77776e;
+                font-size: 10px;
+                letter-spacing: 1.8px;
+                text-transform: uppercase;
+                padding: 28px 12px 12px;
+            }
+
+            .admin-nav {
+                display: flex;
+                flex-direction: column;
+                gap: 7px;
+            }
+
+                .admin-nav a {
+                    display: flex;
+                    align-items: center;
+                    gap: 13px;
+                    padding: 13px 14px;
+                    border-radius: 7px;
+                    color: #b9b8ad;
+                    text-decoration: none;
+                    font-size: 13px;
+                    transition: .2s ease;
+                }
+
+                    .admin-nav a:hover,
+                    .admin-nav a.active {
+                        background: rgba(198,168,121,.12);
+                        color: var(--admin-gold-light);
+                    }
+
+            .admin-nav-icon {
+                width: 19px;
+                text-align: center;
+                font-size: 17px;
+            }
+
+            .admin-sidebar-bottom {
+                margin-top: auto;
+                padding-top: 20px;
+                border-top: 1px solid var(--admin-border);
+            }
+
+                .admin-sidebar-bottom a {
+                    color: var(--admin-muted);
+                }
+
+            .admin-main {
+                min-width: 0;
+                flex: 1;
+                display: flex;
+                flex-direction: column;
+            }
+
+            .admin-topbar {
+                height: 76px;
+                border-bottom: 1px solid var(--admin-border);
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: 0 35px;
+                background: rgba(23,24,19,.8);
+            }
+
+            .admin-topbar-title {
+                color: var(--admin-muted);
+                font-size: 13px;
+            }
+
+            .admin-profile {
+                display: flex;
+                align-items: center;
+                gap: 11px;
+            }
+
+            .admin-avatar {
+                width: 36px;
+                height: 36px;
+                display: grid;
+                place-items: center;
+                border-radius: 50%;
+                background: rgba(198,168,121,.15);
+                color: var(--admin-gold-light);
+                font-size: 13px;
+            }
+
+            .admin-profile-name {
+                font-size: 13px;
+                color: var(--admin-text);
+            }
+
+            .admin-profile-role {
+                display: block;
+                color: var(--admin-muted);
+                font-size: 11px;
+                margin-top: 3px;
+            }
+
+            .admin-content {
+                width: 100%;
+                flex: 1;
+            }
+
+            .admin-footer {
+                padding: 18px 35px;
+                border-top: 1px solid var(--admin-border);
+                display: flex;
+                justify-content: space-between;
+                gap: 15px;
+                color: var(--admin-muted);
+                font-size: 11px;
+                font-family: 'Morisson', sans-serif;
+            }
+
+            .admin-mobile-toggle {
+                display: none;
+                background: transparent;
+                color: var(--admin-gold-light);
+                border: 1px solid var(--admin-border);
+                border-radius: 5px;
+                padding: 8px 11px;
+                cursor: pointer;
+            }
+
+            .admin-overlay {
+                display: none;
+            }
+
+            @@media(max-width: 850px) {
+                .admin-sidebar {
+                    position: fixed;
+                    top: 0;
+                    bottom: 0;
+                    left: 0;
+                    z-index: 1001;
+                    transform: translateX(-100%);
+                    transition: transform .25s ease;
+                    width: 270px;
+                }
+
+                    .admin-sidebar.open {
+                        transform: translateX(0);
+                    }
+
+                .admin-overlay.show {
+                    display: block;
+                    position: fixed;
+                    inset: 0;
+                    z-index: 1000;
+                    background: rgba(0,0,0,.65);
+                }
+
+                .admin-mobile-toggle {
+                    display: block;
+                }
+
+                .admin-topbar {
+                    padding: 0 18px;
+                    gap: 12px;
+                }
+
+                .admin-footer {
+                    padding: 16px 18px;
+                    flex-direction: column;
+                }
+            }
+    </style>
+</head>
+
+<body>
+    <div class="admin-shell">
+
+        <aside class="admin-sidebar" id="adminSidebar">
+
+            <div class="admin-brand">
+                <a asp-controller="Home" asp-action="Index">
+                    <img src="~/Images/soni-office-spaces-logo.png"
+                         alt="Soni Office Spaces" />
+                </a>
+
+                <span class="admin-brand-label">
+                    ADMINISTRATION PANEL
+                </span>
+            </div>
+
+            <span class="admin-nav-label">Workspace</span>
+
+            <nav class="admin-nav">
+
+                <a asp-controller="AdminProperty"
+                   asp-action="Index"
+                   class="@(ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active" : "")">
+                    <span class="admin-nav-icon">⌂</span>
+                    Dashboard
+                </a>
+
+                <a asp-controller="AdminProperty"
+                   asp-action="Properties"
+                   class="@(ViewContext.RouteData.Values["action"]?.ToString() == "Properties" ? "active" : "")">
+                    <span class="admin-nav-icon">▦</span>
+                    Properties
+                </a>
+
+                <a asp-controller="AdminProperty"
+                   asp-action="Create">
+                    <span class="admin-nav-icon">＋</span>
+                    Add Property
+                </a>
+
+            </nav>
+
+            <span class="admin-nav-label">Website</span>
+
+            <nav class="admin-nav">
+                <a asp-controller="Home" asp-action="Index">
+                    <span class="admin-nav-icon">↗</span>
+                    Public Website
+                </a>
+            </nav>
+
+            <div class="admin-sidebar-bottom">
+                <form asp-controller="AdminAccount"
+                      asp-action="Logout"
+                      method="post">
+                    @Html.AntiForgeryToken()
+
+                    <button type="submit"
+                            style="width:100%;background:transparent;border:0;text-align:left;padding:13px 14px;color:#c6a879;cursor:pointer;font-size:13px;">
+                        <span class="admin-nav-icon">↪</span>
+                        Logout
+                    </button>
+                </form>
+            </div>
+
+        </aside>
+
+        <div class="admin-overlay" id="adminOverlay"></div>
+
+        <main class="admin-main">
+
+            <header class="admin-topbar">
+
+                <div style="display:flex;align-items:center;gap:14px;">
+                    <button type="button"
+                            class="admin-mobile-toggle"
+                            id="adminMenuToggle"
+                            aria-label="Open admin menu">
+                        ☰
+                    </button>
+
+                    <span class="admin-topbar-title">
+                        Soni Office Spaces / Administration
+                    </span>
+                </div>
+
+                <div class="admin-profile">
+                    <div class="admin-avatar">A</div>
+
+                    <div>
+                        <span class="admin-profile-name">Administrator</span>
+                        <span class="admin-profile-role">Admin Account</span>
+                    </div>
+                </div>
+
+            </header>
+
+            <section class="admin-content">
+                @RenderBody()
+            </section>
+
+            <footer class="admin-footer">
+                <span>SONI OFFICE SPACES</span>
+                <span>© @DateTime.Now.Year Soni Office Spaces · Admin Panel</span>
+            </footer>
+
+        </main>
+
+    </div>
+
+    <script>
+            const adminMenuToggle =
+                document.getElementById("adminMenuToggle");
+
+            const adminSidebar =
+                document.getElementById("adminSidebar");
+
+            const adminOverlay =
+                document.getElementById("adminOverlay");
+
+            function closeAdminMenu() {
+                adminSidebar.classList.remove("open");
+                adminOverlay.classList.remove("show");
+            }
+
+            adminMenuToggle?.addEventListener("click", function() {
+                adminSidebar.classList.toggle("open");
+                adminOverlay.classList.toggle("show");
+            });
+
+            adminOverlay?.addEventListener("click", closeAdminMenu);
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

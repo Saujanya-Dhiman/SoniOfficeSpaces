@@ -2,7 +2,7 @@
 
 @{
     ViewData["Title"] = "Add Property";
-    Layout = "_Layout";
+    Layout = "_AdminLayout";
 }
 
 <style>
@@ -251,16 +251,41 @@
         color: #f3f0e8;
     }
 
-        .property-btn-secondary:hover {
+    .property-btn-dashboard {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        min-height: 48px;
+        padding: 12px 22px;
+        border: 1px solid #c6a879;
+        border-radius: 7px;
+        background: transparent;
+        color: #dfc194;
+        font-size: 14px;
+        font-weight: 650;
+        text-decoration: none;
+        cursor: pointer;
+        transition: background .2s, border-color .2s, color .2s;
+    }
+
+        .property-btn-dashboard:hover {
             border-color: #c6a879;
-            color: #dfc194;
+            background: #c6a879;
+            color: #11120f;
         }
 
-        .property-btn-primary:focus-visible,
-        .property-btn-secondary:focus-visible {
-            outline: 2px solid #dfc194;
-            outline-offset: 3px;
-        }
+    .property-btn-secondary:hover {
+        border-color: #c6a879;
+        color: #dfc194;
+    }
+
+    .property-btn-primary:focus-visible,
+    .property-btn-secondary:focus-visible,
+    .property-btn-dashboard:focus-visible {
+        outline: 2px solid #dfc194;
+        outline-offset: 3px;
+    }
 
     @@media (max-width: 650px) {
         .property-create-page {
@@ -281,7 +306,8 @@
         }
 
         .property-btn-primary,
-        .property-btn-secondary {
+        .property-btn-secondary,
+        .property-btn-dashboard {
             width: 100%;
         }
     }
@@ -389,6 +415,21 @@
                                placeholder="Building, street or landmark" />
                         <span asp-validation-for="AddressLine"
                               class="property-validation"></span>
+                    </div>
+
+                    <div class="property-form-field property-form-full">
+                        <label asp-for="GoogleMapsUrl">Google Maps Link</label>
+
+                        <input asp-for="GoogleMapsUrl"
+                               type="url"
+                               placeholder="Paste Google Maps share link" />
+
+                        <span asp-validation-for="GoogleMapsUrl"
+                              class="property-validation"></span>
+
+                        <small style="display:block; margin-top:8px; color:#aaa99f;">
+                            Paste the Google Maps share link for this property.
+                        </small>
                     </div>
 
                     <div class="property-form-field">
@@ -545,6 +586,13 @@
                        asp-action="Properties"
                        class="property-btn-secondary">
                         Cancel
+                    </a>
+
+                    <a asp-controller="AdminProperty"
+                       asp-action="Index"
+                       class="property-btn-dashboard">
+                        <span aria-hidden="true">←</span>
+                        Back to Dashboard
                     </a>
                 </div>
 

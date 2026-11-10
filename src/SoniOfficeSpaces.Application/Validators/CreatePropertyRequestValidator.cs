@@ -26,6 +26,13 @@ public class CreatePropertyRequestValidator
         RuleFor(x => x.AddressLine)
             .MaximumLength(250);
 
+        RuleFor(x => x.GoogleMapsUrl)
+    .Must(url =>
+        string.IsNullOrWhiteSpace(url) ||
+        (Uri.TryCreate(url, UriKind.Absolute, out var uri) &&
+         uri.Scheme == Uri.UriSchemeHttps))
+    .WithMessage("Please enter a valid HTTPS Google Maps URL.");
+
         RuleFor(x => x.City)
             .NotEmpty()
             .MaximumLength(100);
