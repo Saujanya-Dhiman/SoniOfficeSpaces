@@ -340,6 +340,9 @@ namespace SoniOfficeSpaces.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(50)")
                         .HasColumnName("furnishing_type");
 
+                    b.Property<string>("GoogleMapsUrl")
+                        .HasColumnType("text");
+
                     b.Property<bool>("IsAvailable")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("boolean")
